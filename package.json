@@ -1,0 +1,9 @@
+{
+  "name": "u-bryanphan-solana-1h-bar-paper-8d67937f",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic paper-trading bot for make.fun solana-bars-1h (bars-replay/v1): starter basket + breadth-adaptive 18h momentum rotation.",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" }
+}
