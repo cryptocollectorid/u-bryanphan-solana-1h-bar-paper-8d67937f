@@ -69,7 +69,9 @@ function checkpointTarget(state: BarsState, seq: number): Map<string, bigint> {
     const hist = closes.get(symbol) ?? [];
     const now = hist[seq];
     const then = hist[seq - LOOKBACK];
-    if (now === null || now === undefined || then === null || then === undefined || then === 0n) continue;
+    // Guard degenerate bars: a missing or non-positive close (halted/empty
+    // bar) must not produce a bogus momentum score or a division blow-up.
+    if (now === null || now === undefined || then === null || then === undefined || now <= 0n || then <= 0n) continue;
     // Closes are scaled integers; the ratio is scale-free. Number() is exact
     // enough for ranking (values are far below 2^53).
     scored.push({ symbol, ret: Number(now) / Number(then) - 1 });
@@ -106,7 +108,8 @@ function ordersTowardTarget(state: BarsState): OrderInput[] {
   // Buys: underweight targets, largest gap first, capped by cash and weight room.
   const gaps: { symbol: string; gap: bigint }[] = [];
   for (const [symbol, weightBps] of target) {
-    if (state.close(symbol) === null) continue;
+    const close = state.close(symbol);
+    if (close === null || close <= 0n) continue; // never buy into an empty/non-positive bar
     const want = (weightBps * state.equity) / BPS;
     const have = state.value(symbol, state.positions.get(symbol)?.qty ?? 0n);
     const gap = want - have;
@@ -139,7 +142,9 @@ await runBars({
         // History already exists: go straight to the momentum target.
         target = checkpointTarget(state, batch.seq);
       } else {
-        const priced = state.hello.symbols.map((s) => s.symbol).filter((s) => state.close(s) !== null);
+        const priced = state.hello.symbols
+          .map((s) => s.symbol)
+          .filter((s) => { const c = state.close(s); return c !== null && c > 0n; });
         const each = priced.length > 0 ? STARTER_BPS / BigInt(priced.length) : 0n;
         target = new Map(priced.map((s) => [s, each]));
       }
