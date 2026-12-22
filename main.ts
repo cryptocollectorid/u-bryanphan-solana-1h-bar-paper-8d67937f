@@ -19,12 +19,12 @@
 //          positive score, equal weight (~16.7% each, ~100% invested).
 //          Broad strength is when being under-invested loses to buy-and-hold,
 //          so exposure goes full but the weakest names are still dropped.
-//        - breadth 3-4 (mixed): hold the top 4, but only names up > 1% over
+//        - breadth 3-4 (mixed): hold the top 4, but only names up > 2% over
 //          18h, 25% each (the per-symbol weight cap).
-//        - breadth <= 2 (weak tape): hold at most the top 3 names up > 1%,
+//        - breadth <= 2 (weak tape): hold at most the top 3 names up > 2%,
 //          25% each; if none qualify, hold cash. Sitting in cash while the
 //          universe falls is what beats buy-and-hold in down windows.
-//      The 1% hurdle in mixed/weak regimes demands a trend worth paying
+//      The 2% hurdle in mixed/weak regimes demands a trend worth paying
 //      ~30 bps round-trip costs for; it is waived only in a broad uptrend.
 //   3. Execution: a checkpoint sets target weights; orders move the book
 //      toward them with a no-trade band (buy only if > 3% of equity below
@@ -51,7 +51,10 @@ import { BPS, runBars, type BarsState, type OrderInput } from './vendor/makefun-
 const STARTER_BPS = 3500n; // 35% of equity across the whole universe
 const LOOKBACK = 18; // trailing bars for the momentum score
 const CHECKPOINT_EVERY = 6;
-const HURDLE = 0.01; // min 18h return to hold a name outside a broad uptrend
+const HURDLE = 0.02; // min 18h return to hold a name outside a broad uptrend
+// (raised from 1%: at 1% the mixed/weak book paid ~30 bps round-trip costs
+// for trends barely above noise; 2% keeps only moves with room to cover
+// fees + slippage, cutting churn while broad-uptrend exposure is unchanged)
 const BUY_BAND_BPS = 300n; // buy only if > 3% of equity below target
 const TRIM_BAND_BPS = 400n; // trim only if > 4% of equity above target
 const MAX_SLIPPAGE_BPS = 500;

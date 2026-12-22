@@ -28,14 +28,15 @@ charged per side. The design balances both:
      positive score, equal weight (~16.7% each, ~100% invested). Broad
      strength is when being under-invested loses to buy-and-hold, so
      exposure goes full while the weakest names are still dropped.
-   - **Breadth 3–4 (mixed):** hold the top 4, only names up > 1% over 18h,
+   - **Breadth 3–4 (mixed):** hold the top 4, only names up > 2% over 18h,
      25% each (the per-symbol weight cap).
-   - **Breadth ≤ 2 (weak tape):** hold at most the top 3 names up > 1%, 25%
+   - **Breadth ≤ 2 (weak tape):** hold at most the top 3 names up > 2%, 25%
      each; if none qualify, hold cash. Sitting in cash while the universe
      falls is what beats buy-and-hold in down windows.
 
-   The 1% hurdle outside a broad uptrend demands a trend worth paying
-   ~30 bps round-trip costs for.
+   The 2% hurdle outside a broad uptrend demands a trend worth paying
+   ~30 bps round-trip costs for (raised from 1%, which churned fees on
+   trends barely above noise; broad-uptrend exposure is unchanged).
 3. **Execution.** A checkpoint sets target weights; orders move the book
    toward them with a no-trade band (buy only if > 3% of equity below
    target, trim only if > 4% above; non-target positions are always sold in
@@ -59,16 +60,16 @@ cash-in-a-downtrend artifact.
 ## Local grade (dev window, kit `grade-local --driver process`)
 
 136 hourly bars, $10,000 paper capital. Guardrails: ≥ 8 trades, max
-drawdown ≤ 25% — both satisfied (43 trades, 1.84% max drawdown).
+drawdown ≤ 25% — both satisfied (39 trades, 1.44% max drawdown).
 
 | Bot | Net PnL (USDC) | Return | Max DD | Trades |
 | --- | ---: | ---: | ---: | ---: |
-| **This bot** | **+128.92** | **+1.29%** | **1.84%** | 43 |
+| **This bot** | **+170.49** | **+1.70%** | **1.44%** | 39 |
 | buy-and-hold (house baseline) | −869.34 | −8.69% | 10.92% | 7 |
 | momentum (house baseline) | −268.23 | −2.68% | 5.66% | 19 |
 | ema-cross (house baseline) | −173.04 | −1.73% | 2.51% | 28 |
 
-Net PnL at 2× fees: +61.54 USDC (still positive; fees paid on dev: 67.66
+Net PnL at 2× fees: +112.82 USDC (still positive; fees paid on dev: 57.60
 USDC). The dev window was a broad downtrend, so these numbers mainly show
 downside control; the forward 72h final window is unseen and the starter
 basket + broad-uptrend full exposure are there for the opposite regime.
